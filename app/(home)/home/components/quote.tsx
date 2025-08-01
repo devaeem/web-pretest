@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Loader2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { useDebounce } from "@/hooks/use-debounce";
+import { useProfile } from "@/hooks/use-profile";
 
 export interface Votes {
   id: string;
@@ -23,6 +24,7 @@ export interface Quote {
 }
 
 const Quote = () => {
+  const { data: profile } = useProfile();
   const pageSize = 2;
   const observerRef = useRef<IntersectionObserver | null>(null);
   const [search, setSearch] = useState("");
@@ -113,6 +115,12 @@ const Quote = () => {
   const handleLoadMore = () => {
     fetchNextPage();
   };
+  //chck all quote is has vote if profile is login
+  const hasVotes = profile?.id
+    ? allQuotes.some((quote) =>
+        quote.votes.some((vote: Votes) => vote.userId === profile?.id)
+      )
+    : false;
 
   return (
     <div className="container mx-auto flex flex-col gap-4 mt-2 mb-4">
@@ -151,25 +159,27 @@ const Quote = () => {
         {allQuotes.map((item: Quote, index: number) => {
           if (allQuotes.length === index + 1) {
             return (
-              <div key={item.id} ref={lastQuoteRef}>
+              <div key={index} ref={lastQuoteRef}>
                 <CardQuote
                   id={item.id}
                   title={item.title}
                   description={item.description}
                   votes={item.votes}
                   countVotes={item.countVotes}
+                  hasVotes={hasVotes}
                 />
               </div>
             );
           }
           return (
             <CardQuote
-              key={item.id}
+              key={index}
               id={item.id}
               title={item.title}
               description={item.description}
               votes={item.votes}
               countVotes={item.countVotes}
+              hasVotes={hasVotes}
             />
           );
         })}

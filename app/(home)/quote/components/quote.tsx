@@ -163,9 +163,9 @@ const CreateQuote = () => {
     return response?.data?.data;
   };
 
-  const { data: quotes, isFetching } = useQuery({
+  const { data: quotes, isPending } = useQuery({
     queryKey: [
-      "quotes",
+      "list-quote",
       page,
       pageSize,
       debouncedSearch,
@@ -175,7 +175,6 @@ const CreateQuote = () => {
     ],
     queryFn: () =>
       getQuotes(page, pageSize, debouncedSearch, profile?.id, status, sort),
-    staleTime: 5 * 60 * 1000,
   });
 
   const { data: categories } = useQuery({
@@ -252,22 +251,25 @@ const CreateQuote = () => {
               </div>
             </div>
             <div className="flex flex-col gap-3">
-              {isFetching && (
+              {isPending ? (
                 <div className="flex items-center justify-center p-4">
                   <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-gray-900"></div>
                   <span className="ml-2 text-sm text-gray-600">
                     กำลังค้นหา...
                   </span>
                 </div>
+              ) : (
+                <div className="flex flex-col gap-3">
+                  <DataTable columns={columns} data={quotes?.data || []} />
+                  <Paginations
+                    totalItems={quotes?.meta?.total || 0}
+                    itemsPerPage={quotes?.meta?.pageSize || 10}
+                    currentPage={quotes?.meta?.page || 1}
+                    onPageChange={(page) => setPage(page)}
+                    onItemsPerPageChange={(pageSize) => setPageSize(pageSize)}
+                  />
+                </div>
               )}
-              <DataTable columns={columns} data={quotes?.data || []} />
-              <Paginations
-                totalItems={quotes?.meta?.total || 0}
-                itemsPerPage={quotes?.meta?.pageSize || 10}
-                currentPage={quotes?.meta?.page || 1}
-                onPageChange={(page) => setPage(page)}
-                onItemsPerPageChange={(pageSize) => setPageSize(pageSize)}
-              />
             </div>
           </div>
         </div>

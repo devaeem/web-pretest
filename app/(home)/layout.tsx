@@ -1,5 +1,4 @@
 import Header from "@/components/custom/header";
-import { SessionTimeout } from "@/components/custom/session-timeout";
 import { ReactNode } from "react";
 
 interface HomeLayoutProps {
@@ -9,7 +8,6 @@ interface HomeLayoutProps {
 export default function HomeLayout({ children }: HomeLayoutProps) {
   return (
     <div className="min-h-screen bg-background">
-      <SessionTimeout timeoutMinutes={24 * 60} warningMinutes={5} />
       <Header />
 
       {/* Main Content */}

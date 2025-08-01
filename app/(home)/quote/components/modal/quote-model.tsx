@@ -86,7 +86,10 @@ const QuoteModel = ({
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: ["quotes", "quotes-infinite"],
+        queryKey: ["quotes-infinite"],
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["list-quote"],
       });
       toast.success("สร้างคำคมสำเร็จ");
       form.reset({
@@ -114,7 +117,13 @@ const QuoteModel = ({
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: ["quotes", "quotes-infinite"],
+        queryKey: ["quotes-infinite"],
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["list-quote"],
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["quote", quoteId],
       });
       toast.success("แก้ไขคำคมสำเร็จ");
       form.reset({

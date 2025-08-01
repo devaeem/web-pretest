@@ -25,6 +25,7 @@ interface CardQuoteProps {
   initialVotes?: number;
   votes: Votes[];
   countVotes: number;
+  hasVotes: boolean;
 }
 const VoteSchema = z.object({
   userId: z.string(),
@@ -39,6 +40,7 @@ const CardQuote = ({
   description,
   votes,
   countVotes,
+  hasVotes,
 }: CardQuoteProps) => {
   const { data: profile } = useProfile();
   const queryClient = useQueryClient();
@@ -48,6 +50,10 @@ const CardQuote = ({
     mutationFn: (data: Vote) => api.post("/vote", data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["quotes-infinite"] });
+      toast.success("โหวตสำเร็จ");
+    },
+    onError: () => {
+      toast.error("โหวตไม่สำเร็จ หรือคุณได้โหวตแล้ว");
     },
   });
 
@@ -59,16 +65,13 @@ const CardQuote = ({
     ? true
     : false;
 
+  console.log(
+    "hasVote",
+    votes.find((vote) => vote.userId === profile?.id)
+  );
+
   const handleLike = async (type: "like" | "unlike") => {
     try {
-      if (type === "like") {
-        setLocalCountVotes((prev) => prev - 1);
-        toast.success("โหวตสำเร็จ");
-      } else {
-        setLocalCountVotes((prev) => prev + 1);
-        toast.success("โหวตสำเร็จ");
-      }
-
       const voteData = {
         userId: profile?.id || "",
         quoteId: id,
@@ -97,6 +100,7 @@ const CardQuote = ({
             <Button
               onClick={() => handleLike("like")}
               className={` transition-all duration-200  bg-blue-600 hover:bg-blue-700 text-white border border-blue-600`}
+              disabled={hasVotes}
             >
               <ThumbsUp className="w-4 h-4" /> ถูกใจ
             </Button>
@@ -104,6 +108,7 @@ const CardQuote = ({
               variant="outline"
               className="bg-red-600 hover:bg-red-700 text-white border border-red-600 hover:text-white"
               onClick={() => handleLike("unlike")}
+              disabled={hasVotes}
             >
               <ThumbsDown className="w-4 h-4" /> ไม่ถูกใจ
             </Button>

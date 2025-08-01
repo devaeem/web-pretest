@@ -18,7 +18,6 @@ import {
   DropdownMenuSeparator,
 } from "../ui/dropdown-menu";
 import { useProfile } from "@/hooks/use-profile";
-import { SessionStatus } from "./session-status";
 
 const Header = () => {
   const router = useRouter();
@@ -73,7 +72,6 @@ const Header = () => {
             </Link>
           </nav>
 
-          {/* Right section: user info / auth */}
           <div className="flex items-center space-x-2">
             {status === "loading" ? (
               <>
@@ -95,12 +93,6 @@ const Header = () => {
               </div>
             ) : (
               <>
-                <div className="hidden md:block">
-                  <SessionStatus
-                    timeoutMinutes={24 * 60}
-                    showProgress={false}
-                  />
-                </div>
                 <span className="text-sm font-medium">
                   {profile?.name.split(" ")[0]}
                 </span>
